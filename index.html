@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BitcoinFlip — Trading-Demo</title>
+<style>
+:root{--bg:#0b0d10;--panel:#13171c;--panel2:#191e25;--line:#292f38;--text:#eef1f5;--muted:#929dab;--orange:#f7931a;--green:#27ce91;--red:#fa6972}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer;border:0;border-radius:8px;padding:10px 13px;font-weight:650;transition:.18s}button:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.topbar{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(5%,calc((100% - 1240px)/2));position:sticky;top:0;background:#0b0d10ed;backdrop-filter:blur(12px);z-index:2}
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800}.coin{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--orange);color:#17120a;font-size:21px}.brand-name span{color:var(--orange)}
+.top-right{display:flex;align-items:center;gap:10px}.badge{font-size:10px;color:#ffc36d;background:#f7931a12;border:1px solid #684313;padding:5px 9px;border-radius:20px}.user{display:flex;align-items:center;gap:8px}.avatar{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:#252b33;color:var(--orange);font-weight:700}.quiet{background:transparent;color:#c0c7d0;border:1px solid var(--line);padding:8px 11px;font-size:12px}
+main{max-width:1240px;margin:auto;padding:27px 22px 45px}.welcome{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;gap:15px}.welcome h1{font-size:25px;letter-spacing:-.6px;margin:0 0 5px}.welcome p{margin:0;color:var(--muted)}.online{font-size:12px;color:#b6c0cc;white-space:nowrap}.online b{color:var(--green)}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,.9fr);gap:16px}.column{display:grid;align-content:start;gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;animation:show .3s ease}@keyframes show{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.card h2{font-size:15px;margin:0 0 15px}.head{display:flex;align-items:center;justify-content:space-between;gap:10px}.label{font-size:11px;color:#aab3bf;font-weight:600}.price{font-size:31px;font-weight:750;letter-spacing:-1px;margin:14px 0 0}.change{font-size:12px;color:var(--green);font-weight:650}.chart{height:190px;margin-top:12px}.chart canvas{width:100%;height:100%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:var(--panel2);border:1px solid #252b33;border-radius:10px;padding:12px}.stat small{color:var(--muted);font-size:11px;display:block;margin-bottom:5px}.stat strong{font-size:16px}.sub{font-size:10px;color:#818b98;margin-top:3px}
+.switch{display:grid;grid-template-columns:1fr 1fr;background:#0e1014;padding:4px;border-radius:9px;margin-bottom:14px}.switch button{background:transparent;color:#929dab}.switch .buy.active{background:#173328;color:#60e3ad}.switch .sell.active{background:#3a2024;color:#ff9097}
+.field-label{display:flex;justify-content:space-between;color:#9aa4b1;font-size:11px;margin:11px 0 6px}.input-box{position:relative}.input-box input,.form-input{width:100%;background:#0e1014;border:1px solid #303741;border-radius:8px;padding:11px;color:var(--text);outline:none}.input-box input{padding-right:46px}.input-box input:focus,.form-input:focus{border-color:#b66c13}.suffix{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:11px;color:#9aa4b1}
+.quick{display:flex;gap:6px;margin-top:7px}.quick button{font-size:10px;background:#222831;color:#c0c7d0;padding:5px 8px}.estimate{display:flex;justify-content:space-between;margin:13px 0;color:#9aa4b1;font-size:12px}.estimate strong{color:var(--text)}.action{width:100%;background:var(--orange);color:#1c150d;padding:11px}.action.sell-action{background:var(--red);color:white}.hint{color:#788391;font-size:10px;margin:9px 0 0;text-align:center}
+.holding{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #252b33}.holding:last-child{border:0;padding-bottom:0}.asset{display:flex;align-items:center;gap:9px}.asset-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:50%;background:#f7931a1c;color:var(--orange);font-size:18px;font-weight:800}.asset-sub{font-size:10px;color:var(--muted)}.right{text-align:right}.right strong{display:block}.right small{font-size:10px;color:var(--muted)}
+.section-title{display:flex;justify-content:space-between;align-items:center}.section-title h2{margin:0 0 12px}.section-tag{font-size:10px;color:#9ba5b1}.rows{display:grid}.row{display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #252b33}.row:last-child{border:0}.rank{color:#8c96a5;font-weight:700}.row:nth-child(1) .rank{color:#f4c44e}.row:nth-child(2) .rank{color:#bac6d4}.row:nth-child(3) .rank{color:#c78754}.row-name{font-weight:650;overflow:hidden;text-overflow:ellipsis}.row-value{font-size:12px;color:#c5ccd5;text-align:right}.empty{color:#818b98;font-size:12px;padding:7px 0}
+.stack{display:grid;gap:11px}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.primary-small{background:#282f38;color:#e8edf3;padding:10px 12px;font-size:12px}.orange-small{background:var(--orange);color:#20170c;padding:10px 12px;font-size:12px}.admin-card{border-color:#604514;background:linear-gradient(145deg,#1c1913,#13171c)}.admin-title{color:#ffc46e!important}.code-list{margin-top:12px;border-top:1px solid #332b20;padding-top:9px}.code-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;color:#c3bba9;font-size:11px}.code-row code{color:#ffc46e}.notice{margin-top:17px;padding:10px 13px;border:1px solid #44331c;background:#f7931a0c;border-radius:9px;color:#b8a17f;font-size:11px}
+.overlay{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:5}.overlay.show{display:grid}.modal{width:min(410px,100%);padding:23px;background:#15191f;border:1px solid #303741;border-radius:15px;box-shadow:0 24px 80px #0009}.modal h2{margin:0 0 4px;font-size:21px}.modal p{margin:0 0 16px;color:var(--muted);font-size:12px}.modal label{display:block;color:#aab3bf;font-size:11px;margin:12px 0 6px}.modal input{width:100%;padding:11px;background:#0e1014;border:1px solid #303741;border-radius:8px;color:white;outline:none}.modal input:focus{border-color:#b66c13}.modal-submit{width:100%;margin-top:15px;background:var(--orange);color:#1c150d}.modal-switch{width:100%;background:none;color:#ffb74f;font-size:12px;padding:12px 0 0}.modal-close{float:right;background:none;color:#929dab;font-size:20px;padding:0}.error{font-size:11px;color:#ff8289;min-height:16px;margin-top:7px}.toast{position:fixed;right:18px;bottom:18px;background:#20262d;border:1px solid #343c46;border-radius:9px;padding:12px 15px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:8}.toast.show{opacity:1;transform:none}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.right-column{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.topbar{height:59px;padding:0 12px}.top-right{gap:6px}.user #userName{display:none}.badge{font-size:8px;padding:4px 5px}.top-right .quiet{font-size:10px;padding:7px 8px}main{padding:20px 12px 32px}.welcome{align-items:flex-start;flex-direction:column}.welcome h1{font-size:22px}.card{padding:14px}.right-column{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:span 2}.chart{height:175px}.online{white-space:normal}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="coin">₿</div><div class="brand-name">Bitcoin<span>Flip</span></div></div>
+  <div class="top-right">
+    <span class="badge">TRADING-DEMO</span>
+    <div class="user"><div class="avatar" id="avatar">G</div><span id="userName">Gastmodus</span></div>
+    <button class="quiet" id="authButton">Anmelden</button>
+  </div>
+</header>
+
+<main>
+  <section class="welcome">
+    <div><h1>Dein Trading-Dashboard</h1><p>Üben, handeln und dein Portfolio verfolgen.</p></div>
+    <div class="online">Spieler online: <b id="onlineCount">0</b></div>
+  </section>
+
+  <section class="grid">
+    <div class="column">
+      <article class="card">
+        <div class="head"><span class="label">Bitcoin · BTC / USD</span><span class="label">BTC/USD</span></div>
+        <div class="price" id="price">$67,450.00</div><div class="change" id="change">▲ 0.00%</div>
+        <div class="chart"><canvas id="chart"></canvas></div>
+      </article>
+      <div class="stats">
+        <div class="stat"><small>Virtuelles Guthaben</small><strong id="cash">$10,000.00</strong><div class="sub">Zum Handeln verfügbar</div></div>
+        <div class="stat"><small>Portfolio-Wert</small><strong id="total">$10,000.00</strong><div class="sub">Guthaben + Bitcoin</div></div>
+        <div class="stat"><small>Gewinn / Verlust</small><strong id="pnl">$0.00</strong><div class="sub" id="pnlPct">0.00% seit Start</div></div>
+      </div>
+      <article class="card" id="leaderboardCard" style="display:none">
+        <div class="section-title"><h2>🏆 Rangliste</h2><span class="section-tag">TOP SPIELER</span></div>
+        <div id="leaderboard" class="rows"></div>
+      </article>
+    </div>
+
+    <div class="column right-column">
+      <article class="card">
+        <h2>Trade platzieren</h2>
+        <div class="switch"><button class="buy active" id="buyTab">Kaufen</button><button class="sell" id="sellTab">Verkaufen</button></div>
+        <div class="field-label"><span>Betrag in USD</span><span id="availableLabel">Verfügbar: $10,000.00</span></div>
+        <div class="input-box"><input id="amount" type="number" min="0.01" step="any" placeholder="Betrag eingeben"><span class="suffix">USD</span></div>
+        <div class="quick"><button data-amount="100">$100</button><button data-amount="250">$250</button><button data-amount="500">$500</button><button data-amount="1000">$1k</button></div>
+        <div class="estimate"><span>Geschätzte Menge</span><strong id="estimate">0.000000 BTC</strong></div>
+        <button class="action" id="tradeButton">Bitcoin kaufen</button>
+        <p class="hint">Virtuelles Guthaben · keine echten Orders</p>
+      </article>
+
+      <article class="card">
+        <h2>Dein Portfolio</h2>
+        <div class="holding"><div class="asset"><div class="asset-icon">₿</div><div><strong>Bitcoin</strong><div class="asset-sub" id="btcQty">0.000000 BTC</div></div></div><div class="right"><strong id="btcValue">$0.00</strong><small>Marktwert</small></div></div>
+        <div class="holding"><div class="asset"><div class="asset-icon" style="background:#ffffff0c;color:#bac3ce;font-size:13px">$</div><div><strong>US-Dollar</strong><div class="asset-sub">Demo-Guthaben</div></div></div><div class="right"><strong id="cashSmall">$10,000.00</strong><small>Verfügbar</small></div></div>
+      </article>
+
+      <article class="card" id="accountTools" style="display:none">
+        <h2>Aktionen</h2>
+        <div class="stack">
+          <div><div class="field-label"><span>Geld von einem Spieler erhalten</span></div><input class="form-input" id="redeemInput" placeholder="Code eingeben"><button class="primary-small" style="width:100%;margin-top:7px" id="redeemButton">Code einlösen</button></div>
+          <div><div class="field-label"><span>Admin-Zugangscode</span></div><input class="form-input" id="adminInput" placeholder="Einmaligen Code eingeben"><button class="primary-small" style="width:100%;margin-top:7px" id="claimAdmin">Admin-Code einlösen</button></div>
+          <div><div class="field-label"><span>Geld an Spieler senden</span></div><input class="form-input" id="recipient" placeholder="Benutzername"><input class="form-input" id="sendAmount" type="number" min="0.01" placeholder="Betrag in USD" style="margin-top:7px"><button class="primary-small" style="width:100%;margin-top:7px" id="sendButton">Geld senden</button></div>
+        </div>
+      </article>
+
+      <article class="card admin-card" id="adminPanel" style="display:none">
+        <div class="section-title"><h2 class="admin-title">⚙ Admin-Bereich</h2><span class="section-tag">ADMIN</span></div>
+        <div class="field-label"><span>Gutschein-Code</span></div>
+        <input class="form-input" id="newCode" placeholder="Code-Name, z. B. STARTBONUS">
+        <div class="form-row" style="margin-top:8px">
+          <input class="form-input" id="codeReward" type="number" min="1" placeholder="Belohnung ($)">
+          <input class="form-input" id="codeUses" type="number" min="1" step="1" placeholder="Verwendungen">
+        </div>
+        <button class="orange-small" style="width:100%;margin-top:8px" id="createCode">Code erstellen</button>
+        <div class="code-list" id="codeList"></div>
+        <p class="hint">Admin-Demo: Guthaben beim Kaufen unbegrenzt.</p>
+      </article>
+    </div>
+  </section>
+
+  <div class="notice">Demo-Hinweis: Konten, Codes, Rangliste und Online-Zähler werden nur in diesem Browser gespeichert. Der Admin-Code ist im Seitenquelltext sichtbar. Für eine echte Website brauchst du ein sicheres Backend und eine gemeinsame Datenbank.</div>
+</main>
+
+<div class="overlay" id="overlay"><div class="modal">
+  <button class="modal-close" id="closeModal" aria-label="Schließen">×</button>
+  <h2 id="modalTitle">Willkommen</h2><p id="modalSubtitle">Melde dich an oder erstelle ein Konto.</p>
+  <form id="authForm">
+    <div id="usernameField" style="display:none"><label for="username">Benutzername</label><input id="username" maxlength="24" autocomplete="username" placeholder="Dein Benutzername"></div>
+    <div id="emailField" style="display:none"><label for="email">E-Mail</label><input id="email" type="email" autocomplete="email" placeholder="du@beispiel.de"></div>
+    <label for="password">Passwort</label><input id="password" type="password" minlength="8" placeholder="Mindestens 8 Zeichen" required>
+    <div class="error" id="error"></div><button class="modal-submit" id="submitAuth">Anmelden</button>
+  </form>
+  <button class="modal-switch" id="switchMode">Noch kein Konto? Registrieren</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+  const KEY='bitcoinflip_demo_v3';
+  const ADMIN_CODE='12345678'; // Nur für die lokale Demo – niemals so in einer echten Website verwenden.
+  const ONLINE_KEY='bitcoinflip_demo_online_v3';
+  let price=67450,mode='buy',authMode='login',activeUser=null;
+  let points=Array.from({length:60},(_,i)=>price+(Math.random()-.5)*350+(i-30)*2);
+  const $=id=>document.getElementById(id);
+  const money=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  function read(){try{return JSON.parse(localStorage.getItem(KEY))||{accounts:{},adminClaimed:false,codes:{}}}catch{return{accounts:{},adminClaimed:false,codes:{}}}}
+  function write(s){localStorage.setItem(KEY,JSON.stringify(s))}
+  function getAccount(){if(!activeUser)return null;return read().accounts[activeUser]||null}
+  function ensureGuest(){return{username:'Gast',role:'guest',cash:10000,btc:0,start:10000,trades:[]}}
+  function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+  function isAdmin(){return !!getAccount()&&getAccount().role==='admin'}
+  function formatCash(d){return isAdmin()?'∞':money(d.cash)}
+  function drawChart(){
+    const c=$('chart'),r=c.getBoundingClientRect();if(!r.width||!r.height)return;
+    const scale=devicePixelRatio||1;c.width=r.width*scale;c.height=r.height*scale;
+    const ctx=c.getContext('2d');ctx.scale(scale,scale);const w=r.width,h=r.height,pad=5,min=Math.min(...points)-35,max=Math.max(...points)+35;
+    for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,i*h/4);ctx.lineTo(w,i*h/4);ctx.strokeStyle='#242a32';ctx.stroke()}
+    const p=points.map((v,i)=>({x:pad+i/(points.length-1)*(w-pad*2),y:pad+(max-v)/(max-min)*(h-pad*2)}));
+    const color=p.at(-1).y<p[0].y?'#27ce91':'#fa6972';ctx.beginPath();p.forEach((a,i)=>i?ctx.lineTo(a.x,a.y):ctx.moveTo(a.x,a.y));ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
+    ctx.lineTo(p.at(-1).x,h);ctx.lineTo(p[0].x,h);ctx.closePath();const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,color+'30');g.addColorStop(1,color+'00');ctx.fillStyle=g;ctx.fill();
+  }
+  function leaderboard(){
+    const card=$('leaderboardCard');card.style.display=activeUser?'block':'none';if(!activeUser)return;
+    const s=read(),players=Object.values(s.accounts).map(a=>({username:a.username,role:a.role,total:(a.role==='admin'?0:a.cash+a.btc*price)})).sort((a,b)=>b.total-a.total).slice(0,10);
+    $('leaderboard').innerHTML=players.length?players.map((p,i)=>`<div class="row"><span class="rank">#${i+1}</span><span class="row-name">${esc(p.username)}${p.role==='admin'?' <span class="section-tag">ADMIN</span>':''}</span><span class="row-value">${p.role==='admin'?'∞':money(p.total)}</span></div>`).join(''):'<div class="empty">Noch keine Spieler in der Rangliste.</div>';
+  }
+  function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  function renderCodes(){
+    const s=read(),codes=Object.entries(s.codes||{});
+    $('codeList').innerHTML=codes.length?codes.map(([name,c])=>`<div class="code-row"><span><code>${esc(name)}</code> · ${money(c.reward)}</span><span>${Math.max(0,c.uses-c.usedBy.length)} übrig</span></div>`).join(''):'<div class="empty">Noch keine Codes erstellt.</div>';
+  }
+  function refreshOnline(){
+    const now=Date.now();let online={};try{online=JSON.parse(localStorage.getItem(ONLINE_KEY)||'{}')}catch{}
+    for(const [id,t] of Object.entries(online)){if(now-t>30000)delete online[id]}
+    if(activeUser)online[activeUser]=now;localStorage.setItem(ONLINE_KEY,JSON.stringify(online));
+    $('onlineCount').textContent=Object.keys(online).length;
+  }
+  function render(){
+    const d=getAccount()||ensureGuest(),admin=isAdmin(),btcValue=d.btc*price;
+    const total=admin?Infinity:d.cash+btcValue,pnl=admin?0:total-d.start;
+    $('cash').textContent=formatCash(d);$('cashSmall').textContent=formatCash(d);
+    $('total').textContent=admin?'∞':money(total);
+    $('pnl').textContent=admin?'∞':(pnl<0?'−':'')+money(Math.abs(pnl));
+    $('pnl').style.color=admin||pnl>=0?'var(--green)':'var(--red)';
+    $('pnlPct').textContent=admin?'Admin-Konto':(pnl/d.start*100).toFixed(2)+'% seit Start';
+    $('btcQty').textContent=d.btc.toFixed(6)+' BTC';$('btcValue').textContent=money(btcValue);
+    $('availableLabel').textContent=mode==='buy'&&admin?'Verfügbar: ∞':`Verfügbar: ${money(mode==='buy'?d.cash:btcValue)}`;
+    $('estimate').textContent=((Number($('amount').value)||0)/price).toFixed(6)+' BTC';
+    $('price').textContent=money(price);
+    $('accountTools').style.display=activeUser?'block':'none';
+    $('adminPanel').style.display=admin?'block':'none';
+    leaderboard();renderCodes();drawChart();
+  }
+  function setMode(m){mode=m;$('buyTab').className='buy'+(m==='buy'?' active':'');$('sellTab').className='sell'+(m==='sell'?' active':'');$('tradeButton').textContent=m==='buy'?'Bitcoin kaufen':'Bitcoin verkaufen';$('tradeButton').className='action'+(m==='sell'?' sell-action':'');render()}
+  $('buyTab').onclick=()=>setMode('buy');$('sellTab').onclick=()=>setMode('sell');
+  $('amount').addEventListener('input',render);
+  document.querySelectorAll('[data-amount]').forEach(b=>b.onclick=()=>{$('amount').value=b.dataset.amount;render()});
+  $('tradeButton').onclick=()=>{
+    const amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<=0){toast('Bitte gib einen gültigen Betrag ein.');return}
+    const d=getAccount()||ensureGuest(),admin=isAdmin(),qty=amount/price;
+    if(mode==='buy'){if(!admin&&amount>d.cash+1e-8){toast('Dafür reicht dein verfügbares Guthaben nicht.');return}if(!admin)d.cash-=amount;d.btc+=qty}
+    else{if(qty>d.btc+1e-10){toast('Du besitzt nicht genug Bitcoin.');return}d.btc=Math.max(0,d.btc-qty);if(!admin)d.cash+=amount}
+    d.trades.unshift({side:mode==='buy'?'Kauf':'Verkauf',qty,time:new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})});
+    if(activeUser){const s=read();s.accounts[activeUser]=d;write(s)}
+    $('amount').value='';render();toast('Trade abgeschlossen.');
+  };
+
+  function updateUser(){
+    const d=getAccount();
+    if(d){$('userName').textContent=d.username;$('avatar').textContent=d.username.slice(0,1).toUpperCase();$('authButton').textContent='Abmelden'}
+    else{$('userName').textContent='Gastmodus';$('avatar').textContent='G';$('authButton').textContent='Anmelden'}
+    refreshOnline();render();
+  }
+  function openAuth(){authMode='login';showAuth();$('overlay').classList.add('show')}
+  $('authButton').onclick=()=>{
+    if(activeUser){let online={};try{online=JSON.parse(localStorage.getItem(ONLINE_KEY)||'{}')}catch{};delete online[activeUser];localStorage.setItem(ONLINE_KEY,JSON.stringify(online));activeUser=null;localStorage.removeItem('bitcoinflip_demo_session');updateUser();toast('Abgemeldet.')}
+    else openAuth();
+  };
+  function showAuth(){
+    $('error').textContent='';$('usernameField').style.display=authMode==='signup'?'block':'none';$('emailField').style.display=authMode==='signup'?'block':'none';
+    $('modalTitle').textContent=authMode==='signup'?'Konto erstellen':'Willkommen zurück';
+    $('modalSubtitle').textContent=authMode==='signup'?'Erstelle dein Spieler-Konto.':'Melde dich mit deinem Konto an.';
+    $('submitAuth').textContent=authMode==='signup'?'Registrieren':'Anmelden';
+    $('switchMode').textContent=authMode==='signup'?'Schon ein Konto? Anmelden':'Noch kein Konto? Registrieren';
+  }
+  $('switchMode').onclick=()=>{authMode=authMode==='login'?'signup':'login';showAuth()};
+  $('closeModal').onclick=()=>$('overlay').classList.remove('show');
+  $('overlay').onclick=e=>{if(e.target===$('overlay'))$('overlay').classList.remove('show')};
+  async function digest(s){try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{return 'demo:'+s}}
+  $('authForm').onsubmit=async e=>{
+    e.preventDefault();const s=read(),email=$('email').value.trim().toLowerCase(),password=$('password').value,err=$('error');err.textContent='';
+    if(authMode==='signup'){
+      const username=$('username').value.trim();
+      if(!username||!email){err.textContent='Bitte fülle alle Felder aus.';return}
+      if(password.length<8){err.textContent='Das Passwort muss mindestens 8 Zeichen lang sein.';return}
+      if(s.accounts[email]){err.textContent='Diese E-Mail ist bereits registriert.';return}
+      if(Object.values(s.accounts).some(a=>a.username.toLowerCase()===username.toLowerCase())){err.textContent='Der Benutzername ist bereits vergeben.';return}
+      s.accounts[email]={username,role:'user',passwordHash:await digest(password),cash:10000,btc:0,start:10000,trades:[]};write(s);activeUser=email;
+    }else{
+      const a=s.accounts[email];if(!a||a.passwordHash!==await digest(password)){err.textContent='E-Mail oder Passwort stimmt nicht.';return}activeUser=email;
+    }
+    localStorage.setItem('bitcoinflip_demo_session',activeUser);$('overlay').classList.remove('show');updateUser();toast('Angemeldet.');
+  };
+
+  $('claimAdmin').onclick=()=>{
+    if(!activeUser){toast('Bitte melde dich zuerst an.');return}
+    const entered=$('adminInput').value.trim(),s=read();
+    if(s.adminClaimed){toast('Der einmalige Admin-Code wurde bereits eingelöst.');return}
+    if(entered!==ADMIN_CODE){toast('Der Admin-Code ist falsch.');return}
+    s.adminClaimed=true;s.accounts[activeUser].role='admin';write(s);$('adminInput').value='';updateUser();toast('Admin-Modus aktiviert.');
+  };
+  $('createCode').onclick=()=>{
+    if(!isAdmin()){toast('Nur Admins können Codes erstellen.');return}
+    const name=$('newCode').value.trim().toUpperCase(),reward=Number($('codeReward').value),uses=Number($('codeUses').value);
+    if(!/^[A-Z0-9_-]{3,24}$/.test(name)){toast('Code: 3–24 Zeichen, nur A–Z, 0–9, _ oder -.');return}
+    if(!Number.isFinite(reward)||reward<=0||!Number.isInteger(uses)||uses<1){toast('Gib eine Belohnung und mindestens eine Verwendung an.');return}
+    const s=read();if(s.codes[name]){toast('Dieser Code existiert bereits.');return}
+    s.codes[name]={reward,uses,usedBy:[]};write(s);$('newCode').value='';$('codeReward').value='';$('codeUses').value='';render();toast('Code erstellt.');
+  };
+  $('redeemButton').onclick=()=>{
+    if(!activeUser){toast('Bitte melde dich zuerst an.');return}
+    const code=$('redeemInput').value.trim().toUpperCase(),s=read(),c=s.codes[code],a=s.accounts[activeUser];
+    if(!c){toast('Code nicht gefunden.');return}
+    if(c.usedBy.includes(activeUser)){toast('Du hast diesen Code schon eingelöst.');return}
+    if(c.usedBy.length>=c.uses){toast('Alle Verwendungen dieses Codes sind aufgebraucht.');return}
+    c.usedBy.push(activeUser);if(a.role!=='admin')a.cash+=c.reward;write(s);$('redeemInput').value='';render();toast('Code eingelöst: '+money(c.reward)+' gutgeschrieben.');
+  };
+  $('sendButton').onclick=()=>{
+    if(!activeUser){toast('Bitte melde dich zuerst an.');return}
+    const username=$('recipient').value.trim(),amount=Number($('sendAmount').value),s=read(),sender=s.accounts[activeUser];
+    if(!username||!Number.isFinite(amount)||amount<=0){toast('Benutzername und gültigen Betrag eingeben.');return}
+    const targetEntry=Object.entries(s.accounts).find(([email,a])=>a.username.toLowerCase()===username.toLowerCase());
+    if(!targetEntry){toast('Benutzername nicht gefunden.');return}
+    if(targetEntry[0]===activeUser){toast('Du kannst dir selbst kein Geld senden.');return}
+    if(sender.role!=='admin'&&amount>sender.cash){toast('Dafür reicht dein Guthaben nicht.');return}
+    if(sender.role!=='admin')sender.cash-=amount;
+    targetEntry[1].cash+=amount;write(s);$('recipient').value='';$('sendAmount').value='';render();toast(`${money(amount)} an ${targetEntry[1].username} gesendet.`);
+  };
+
+  const savedSession=localStorage.getItem('bitcoinflip_demo_session');
+  if(savedSession&&read().accounts[savedSession])activeUser=savedSession;
+  updateUser();
+  setInterval(()=>{
+    const old=price;price=Math.max(1000,price+(Math.random()-.49)*110);points.push(price);points.shift();
+    const pct=(price/old-1)*100;$('change').textContent=(pct>=0?'▲ ':'▼ ')+Math.abs(pct).toFixed(2)+'%';$('change').style.color=pct>=0?'var(--green)':'var(--red)';
+    refreshOnline();render();
+  },2500);
+  window.addEventListener('storage',()=>{refreshOnline();render()});
+  window.addEventListener('resize',drawChart);
+})();
+</script>
+</body>
+</html>
